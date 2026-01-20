@@ -1,0 +1,777 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ukrainian Alphabet Trainer</title>
+  <style>
+    :root { 
+      color-scheme: light dark;
+      --primary: #0066ff;
+      --primary-light: #4d94ff;
+      --success: #10b981;
+      --success-light: #34d399;
+      --error: #ef4444;
+      --error-light: #f87171;
+      --bg-subtle: rgba(128, 128, 128, 0.08);
+      --border-color: rgba(128, 128, 128, 0.25);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.12);
+      --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.15);
+      --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+    
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-subtle: rgba(255, 255, 255, 0.06);
+        --border-color: rgba(255, 255, 255, 0.15);
+        --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+        --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+        --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.5);
+      }
+    }
+    
+    body { 
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; 
+      margin: 0; 
+      padding: 20px;
+      background: linear-gradient(135deg, var(--bg-subtle) 0%, transparent 100%);
+      min-height: 100vh;
+    }
+    
+    .wrap { 
+      max-width: 1100px; 
+      margin: 0 auto; 
+      display: grid; 
+      gap: 20px; 
+    }
+    
+    header { 
+      display: grid; 
+      gap: 16px; 
+    }
+    
+    h1 { 
+      font-size: 28px; 
+      margin: 0; 
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .row { 
+      display: grid; 
+      grid-template-columns: 1fr; 
+      gap: 20px; 
+    }
+    
+    @media (min-width: 900px) { 
+      .row { grid-template-columns: 1.3fr .7fr; } 
+    }
+    
+    .card { 
+      border: 1px solid var(--border-color); 
+      border-radius: 20px; 
+      padding: 24px;
+      background: var(--bg-subtle);
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(10px);
+      transition: box-shadow 0.3s ease;
+    }
+    
+    .card:hover {
+      box-shadow: var(--shadow-md);
+    }
+    
+    .controls { 
+      display: flex; 
+      flex-wrap: wrap; 
+      gap: 12px; 
+      align-items: center; 
+    }
+    
+    label { 
+      display: inline-flex; 
+      gap: 8px; 
+      align-items: center; 
+      font-size: 14px;
+      font-weight: 500;
+    }
+    
+    select, button, input[type="checkbox"] { 
+      font-size: 14px; 
+    }
+    
+    select {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    
+    select:hover {
+      border-color: var(--primary);
+    }
+    
+    input[type="checkbox"] {
+      cursor: pointer;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+    }
+    
+    button { 
+      padding: 10px 16px; 
+      border-radius: 12px; 
+      border: 1px solid var(--border-color); 
+      background: var(--bg-subtle); 
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow-sm);
+    }
+    
+    button:hover { 
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+    }
+    
+    button:active { 
+      transform: translateY(0px); 
+      box-shadow: var(--shadow-sm);
+    }
+    
+    .big { 
+      display: grid; 
+      place-items: center; 
+      min-height: 240px; 
+      gap: 16px; 
+    }
+    
+    .glyph { 
+      font-size: 120px; 
+      line-height: 1; 
+      font-weight: 700;
+      text-shadow: var(--shadow-sm);
+      transition: transform 0.3s ease;
+    }
+    
+    .glyph:hover {
+      transform: scale(1.05);
+    }
+    
+    .hint { 
+      opacity: 0.75; 
+      font-size: 15px; 
+      text-align: center;
+      font-weight: 500;
+    }
+    
+    .stat { 
+      display: grid; 
+      grid-template-columns: repeat(3, 1fr); 
+      gap: 10px; 
+      margin-top: 12px; 
+    }
+    
+    .pill { 
+      border: 1px solid var(--border-color); 
+      border-radius: 999px; 
+      padding: 10px 14px; 
+      font-size: 13px; 
+      text-align: center;
+      background: var(--bg-subtle);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.2s ease;
+    }
+    
+    .pill:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    
+    .answers { 
+      display: grid; 
+      grid-template-columns: repeat(2, 1fr); 
+      gap: 12px;
+      width: 100%;
+    }
+    
+    @media (min-width: 600px) { 
+      .answers { grid-template-columns: repeat(4, 1fr); } 
+    }
+    
+    .ans { 
+      padding: 18px 14px; 
+      min-height: 60px; 
+      font-weight: 600;
+      font-size: 15px;
+      transition: all 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .ans::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--primary);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    
+    .ans:not(:disabled):hover::before {
+      opacity: 0.1;
+    }
+    
+    .ans > * {
+      position: relative;
+      z-index: 1;
+    }
+    
+    .ans:not(:disabled):hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    
+    .ans.correct { 
+      border-color: var(--success);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(16, 185, 129, 0.05) 100%);
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+    }
+    
+    .ans.wrong { 
+      border-color: var(--error);
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.15) 0%, rgba(239, 68, 68, 0.05) 100%);
+      box-shadow: 0 0 20px rgba(239, 68, 68, 0.3);
+    }
+    
+    .grid { 
+      display: grid; 
+      grid-template-columns: repeat(6, 1fr); 
+      gap: 8px; 
+    }
+    
+    @media (min-width: 800px) { 
+      .grid { grid-template-columns: repeat(11, 1fr); } 
+    }
+    
+    .cell { 
+      padding: 12px 8px; 
+      border-radius: 12px; 
+      text-align: center; 
+      border: 1px solid var(--border-color); 
+      user-select: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: var(--bg-subtle);
+      box-shadow: var(--shadow-sm);
+    }
+    
+    .cell:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary);
+    }
+    
+    .cell .u { 
+      font-size: 24px; 
+      font-weight: 700; 
+    }
+    
+    .cell .l { 
+      font-size: 11px; 
+      opacity: 0.7; 
+      margin-top: 4px;
+      font-weight: 500;
+    }
+    
+    .cell.mastered { 
+      outline: 2px solid var(--success);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(16, 185, 129, 0.05) 100%);
+    }
+    
+    .cell.seen { 
+      outline: 2px solid var(--primary);
+      background: linear-gradient(135deg, rgba(0, 102, 255, 0.1) 0%, rgba(0, 102, 255, 0.05) 100%);
+    }
+    
+    .foot { 
+      opacity: 0.7; 
+      font-size: 13px;
+      font-weight: 500;
+    }
+    
+    .toast { 
+      margin-top: 12px; 
+      font-size: 15px; 
+      min-height: 24px;
+      font-weight: 600;
+      padding: 8px;
+      border-radius: 8px;
+      text-align: center;
+    }
+    
+    kbd { 
+      border: 1px solid var(--border-color); 
+      border-bottom-width: 2px; 
+      padding: 3px 8px; 
+      border-radius: 6px; 
+      font-size: 12px;
+      background: var(--bg-subtle);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Ukrainian Alphabet Trainer (UA Cyrillic)</h1>
+      <div class="controls">
+        <label>
+          Mode
+          <select id="mode">
+            <option value="ua2lat">UA → Latin (pick the romanization)</option>
+            <option value="lat2ua">Latin → UA (pick the letter)</option>
+            <option value="sound2ua">Sound → UA (press 🔊 then pick)</option>
+          </select>
+        </label>
+
+        <label>
+          Choices
+          <select id="choices">
+            <option value="4">4</option>
+            <option value="6">6</option>
+            <option value="8" selected>8</option>
+          </select>
+        </label>
+
+        <label><input type="checkbox" id="includeRare" checked /> Include Ґ, Ї</label>
+        <label><input type="checkbox" id="useTTS" checked /> Play audio (mp3)</label>
+
+        <button id="newQ">New question</button>
+        <button id="replay">🔊 Replay</button>
+        <button id="reset">Reset progress</button>
+      </div>
+      <div class="foot">
+        Keys: <kbd>N</kbd> new question · <kbd>1..8</kbd> pick choice · <kbd>Space</kbd> replay audio · Works offline.
+      </div>
+    </header>
+
+    <div class="row">
+      <section class="card">
+        <div class="big">
+          <div id="prompt" class="glyph">А</div>
+          <div id="sub" class="hint">Pick the correct option.</div>
+
+          <div class="answers" id="answers"></div>
+
+          <div class="stat">
+            <div class="pill" id="streak">Streak: 0</div>
+            <div class="pill" id="score">Correct: 0 / 0</div>
+            <div class="pill" id="mastery">Mastered: 0 / 33</div>
+          </div>
+
+          <div id="toast" class="toast"></div>
+        </div>
+      </section>
+
+      <aside class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <div style="font-weight:700;">Alphabet map</div>
+          <button id="toggleGrid" style="padding:8px 10px;">Show/Hide</button>
+        </div>
+        <div id="gridWrap" style="margin-top:10px;">
+          <div class="grid" id="grid"></div>
+          <div class="foot" style="margin-top:10px;">
+            Outline: blue = seen · green = mastered (3 correct in a row).
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+<script>
+(() => {
+  // Ukrainian alphabet (33 letters). Romanization is a learning aid (not full orthography rules).
+  // Based on common transliteration conventions (e.g., ISO/ALA-LC-ish) simplified per-letter.
+  const BASE = [
+    {ua:"А", name:"a",  lat:"a",  tts:"a"},
+    {ua:"Б", name:"be", lat:"b",  tts:"be"},
+    {ua:"В", name:"ve", lat:"v",  tts:"ve"},
+    {ua:"Г", name:"he", lat:"h",  tts:"he"},
+    {ua:"Ґ", name:"ge", lat:"g",  tts:"ge", rare:true},
+    {ua:"Д", name:"de", lat:"d",  tts:"de"},
+    {ua:"Е", name:"e",  lat:"e",  tts:"e"},
+    {ua:"Є", name:"ye", lat:"ye", tts:"ye"},
+    {ua:"Ж", name:"zhe",lat:"zh", tts:"zhe"},
+    {ua:"З", name:"ze", lat:"z",  tts:"ze"},
+    {ua:"И", name:"y",  lat:"y",  tts:"y"},
+    {ua:"І", name:"i",  lat:"i",  tts:"i"},
+    {ua:"Ї", name:"yi", lat:"yi", tts:"yi", rare:true},
+    {ua:"Й", name:"yot",lat:"y",  tts:"yot"},
+    {ua:"К", name:"ka", lat:"k",  tts:"ka"},
+    {ua:"Л", name:"el", lat:"l",  tts:"el"},
+    {ua:"М", name:"em", lat:"m",  tts:"em"},
+    {ua:"Н", name:"en", lat:"n",  tts:"en"},
+    {ua:"О", name:"o",  lat:"o",  tts:"o"},
+    {ua:"П", name:"pe", lat:"p",  tts:"pe"},
+    {ua:"Р", name:"er", lat:"r",  tts:"er"},
+    {ua:"С", name:"es", lat:"s",  tts:"es"},
+    {ua:"Т", name:"te", lat:"t",  tts:"te"},
+    {ua:"У", name:"u",  lat:"u",  tts:"u"},
+    {ua:"Ф", name:"ef", lat:"f",  tts:"ef"},
+    {ua:"Х", name:"kha",lat:"kh", tts:"kha"},
+    {ua:"Ц", name:"tse",lat:"ts", tts:"tse"},
+    {ua:"Ч", name:"che",lat:"ch", tts:"che"},
+    {ua:"Ш", name:"sha",lat:"sh", tts:"sha"},
+    {ua:"Щ", name:"shcha",lat:"shch", tts:"shcha"},
+    {ua:"Ь", name:"soft sign",lat:"’", tts:"soft sign"},
+    {ua:"Ю", name:"yu", lat:"yu", tts:"yu"},
+    {ua:"Я", name:"ya", lat:"ya", tts:"ya"},
+  ];
+
+  // State
+  const elMode = document.getElementById("mode");
+  const elChoices = document.getElementById("choices");
+  const elIncludeRare = document.getElementById("includeRare");
+  const elUseTTS = document.getElementById("useTTS");
+  const elPrompt = document.getElementById("prompt");
+  const elSub = document.getElementById("sub");
+  const elAnswers = document.getElementById("answers");
+  const elToast = document.getElementById("toast");
+  const elNewQ = document.getElementById("newQ");
+  const elReplay = document.getElementById("replay");
+  const elReset = document.getElementById("reset");
+  const elGrid = document.getElementById("grid");
+  const elToggleGrid = document.getElementById("toggleGrid");
+  const elGridWrap = document.getElementById("gridWrap");
+  const elStreak = document.getElementById("streak");
+  const elScore = document.getElementById("score");
+  const elMastery = document.getElementById("mastery");
+
+  const LS_KEY = "ua_alphabet_trainer_v1";
+  const load = () => {
+    try {
+      const raw = localStorage.getItem(LS_KEY);
+      if (!raw) return null;
+      return JSON.parse(raw);
+    } catch { return null; }
+  };
+  const save = () => localStorage.setItem(LS_KEY, JSON.stringify(state));
+
+  const defaultProgress = () => {
+    const p = {};
+    for (const it of BASE) p[it.ua] = { seen:0, correct:0, wrong:0, streak:0, mastered:false };
+    return p;
+  };
+
+  const state = {
+    settings: { mode: "ua2lat", choices: 8, includeRare: true, useTTS: true },
+    progress: defaultProgress(),
+    totals: { correct: 0, total: 0, streak: 0 },
+    current: null, // {answerUa, promptText, options:[{label, ua}], correctIndex, mode}
+  };
+
+  // Merge saved state (forward compatible-ish)
+  const saved = load();
+  if (saved && saved.progress && saved.totals && saved.settings) {
+    Object.assign(state.settings, saved.settings);
+    Object.assign(state.totals, saved.totals);
+    // Ensure all letters exist
+    state.progress = defaultProgress();
+    for (const k of Object.keys(saved.progress)) {
+      if (state.progress[k]) state.progress[k] = Object.assign(state.progress[k], saved.progress[k]);
+    }
+  }
+
+  // Apply settings to UI
+  elMode.value = state.settings.mode;
+  elChoices.value = String(state.settings.choices);
+  elIncludeRare.checked = !!state.settings.includeRare;
+  elUseTTS.checked = !!state.settings.useTTS;
+
+  const letters = () => {
+    const incRare = elIncludeRare.checked;
+    return BASE.filter(x => incRare ? true : !x.rare);
+  };
+
+  // Utility
+  const randInt = (n) => Math.floor(Math.random() * n);
+  const shuffle = (arr) => {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = randInt(i + 1);
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  };
+
+  // Weighted selection: focus on weak letters (low correct streak, more wrong)
+  function pickLetter() {
+    const pool = letters();
+    const weights = pool.map(it => {
+      const p = state.progress[it.ua] || {seen:0, wrong:0, streak:0};
+      // Higher if unseen, wrong, low streak
+      const w = 1
+        + (p.seen === 0 ? 2.5 : 0)
+        + (p.wrong * 0.9)
+        + (p.streak === 0 ? 0.8 : 0)
+        + (p.mastered ? -0.4 : 0);
+      return Math.max(0.15, w);
+    });
+    const sum = weights.reduce((a,b)=>a+b,0);
+    let r = Math.random() * sum;
+    for (let i = 0; i < pool.length; i++) {
+      r -= weights[i];
+      if (r <= 0) return pool[i];
+    }
+    return pool[pool.length - 1];
+  }
+
+  // Audio playback using mp3 files
+  let currentAudio = null;
+  function speak(text, lang="uk-UA") {
+    if (!elUseTTS.checked) return;
+
+    try {
+      // Stop any currently playing audio
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+      }
+      
+      // Extract the first Ukrainian letter from the text
+      const uaLetter = text.trim().split(/\s+/)[0];
+      
+      // Find the letter in our BASE array
+      const letterData = BASE.find(x => x.ua === uaLetter);
+      if (!letterData) return;
+      
+      // Create and play the audio
+      currentAudio = new Audio(`ua_letters/${letterData.ua}.mp3`);
+      currentAudio.play().catch(err => console.log('Audio playback failed:', err));
+    } catch (err) {
+      console.log('Audio error:', err);
+    }
+  }
+  function replay() {
+    if (!state.current) return;
+    if (elMode.value === "sound2ua") {
+      // Play the mp3 for the UA letter
+      const it = BASE.find(x => x.ua === state.current.answerUa);
+      if (it) speak(it.ua + " " + it.name, "uk-UA");
+    } else {
+      // In other modes: play the UA letter mp3
+      const it = BASE.find(x => x.ua === state.current.answerUa);
+      if (it) speak(it.ua, "uk-UA");
+    }
+  }
+
+  function renderGrid() {
+    elGrid.innerHTML = "";
+    const pool = letters();
+    for (const it of pool) {
+      const p = state.progress[it.ua];
+      const div = document.createElement("div");
+      div.className = "cell" + (p.mastered ? " mastered" : (p.seen ? " seen" : ""));
+      div.innerHTML = `<div class="u">${it.ua}</div><div class="l">${it.lat}</div>`;
+      div.title = `${it.ua} — ${it.name} — ${it.lat}\nseen:${p.seen} correct:${p.correct} wrong:${p.wrong} streak:${p.streak}`;
+      div.addEventListener("click", () => newQuestion(it.ua));
+      elGrid.appendChild(div);
+    }
+  }
+
+  function updateStats() {
+    elStreak.textContent = `Streak: ${state.totals.streak}`;
+    elScore.textContent = `Correct: ${state.totals.correct} / ${state.totals.total}`;
+    const pool = letters();
+    const mastered = pool.filter(it => state.progress[it.ua]?.mastered).length;
+    elMastery.textContent = `Mastered: ${mastered} / ${pool.length}`;
+  }
+
+  function setToast(msg) { elToast.textContent = msg || ""; }
+
+  function buildOptions(target, mode, nChoices) {
+    const pool = letters();
+    const opts = [];
+
+    // Correct option
+    if (mode === "ua2lat") {
+      opts.push({ label: target.lat, ua: target.ua });
+    } else if (mode === "lat2ua") {
+      opts.push({ label: target.ua, ua: target.ua });
+    } else if (mode === "sound2ua") {
+      opts.push({ label: target.ua, ua: target.ua });
+    }
+
+    // Distractors
+    const used = new Set([target.ua]);
+    while (opts.length < nChoices) {
+      const cand = pool[randInt(pool.length)];
+      if (used.has(cand.ua)) continue;
+      used.add(cand.ua);
+
+      if (mode === "ua2lat") opts.push({ label: cand.lat, ua: cand.ua });
+      else opts.push({ label: cand.ua, ua: cand.ua });
+    }
+    return shuffle(opts);
+  }
+
+  function questionPrompt(target, mode) {
+    if (mode === "ua2lat") return { main: target.ua, sub: "Pick the romanization (Latin) for this letter." };
+    if (mode === "lat2ua") return { main: target.lat, sub: "Pick the Ukrainian letter that matches this romanization." };
+    // sound2ua
+    return { main: "🔊", sub: "Press 🔊 (or Space) then pick the correct Ukrainian letter." };
+  }
+
+  function newQuestion(forceUa=null) {
+    const mode = elMode.value;
+    const nChoices = Math.max(2, Math.min(8, parseInt(elChoices.value, 10) || 8));
+    const target = forceUa ? letters().find(x => x.ua === forceUa) : pickLetter();
+    if (!target) return;
+
+    state.settings = {
+      mode, choices: nChoices,
+      includeRare: elIncludeRare.checked,
+      useTTS: elUseTTS.checked
+    };
+
+    const p = state.progress[target.ua];
+    p.seen += 1;
+
+    const q = questionPrompt(target, mode);
+    elPrompt.textContent = q.main;
+    elSub.textContent = q.sub;
+
+    const options = buildOptions(target, mode, nChoices);
+    const correctIndex = options.findIndex(o => o.ua === target.ua);
+    state.current = { answerUa: target.ua, mode, options, correctIndex };
+
+    // Render answers
+    elAnswers.innerHTML = "";
+    options.forEach((opt, idx) => {
+      const b = document.createElement("button");
+      b.className = "ans";
+      b.textContent = opt.label;
+      b.addEventListener("click", () => choose(idx));
+      elAnswers.appendChild(b);
+    });
+
+    setToast("");
+    updateStats();
+    renderGrid();
+    save();
+
+    // Auto play mp3
+    if (mode === "sound2ua") {
+      // play immediately
+      speak(target.ua + " " + target.name, "uk-UA");
+    } else {
+      // play UA letter mp3 to reinforce
+      speak(target.ua, "uk-UA");
+    }
+  }
+
+  function markButtons(correctIdx, pickedIdx) {
+    const btns = [...elAnswers.querySelectorAll("button.ans")];
+    btns.forEach((b,i) => {
+      b.disabled = true;
+      if (i === correctIdx) b.classList.add("correct");
+      if (i === pickedIdx && pickedIdx !== correctIdx) b.classList.add("wrong");
+    });
+  }
+
+  function choose(idx) {
+    if (!state.current) return;
+    const { answerUa, correctIndex } = state.current;
+
+    state.totals.total += 1;
+    const p = state.progress[answerUa];
+
+    if (idx === correctIndex) {
+      state.totals.correct += 1;
+      state.totals.streak += 1;
+      p.correct += 1;
+      p.streak += 1;
+      if (p.streak >= 3) p.mastered = true;
+
+      const it = BASE.find(x => x.ua === answerUa);
+      setToast(`✅ ${answerUa} = ${it.lat} (${it.name})`);
+      speak(answerUa, "uk-UA");
+    } else {
+      state.totals.streak = 0;
+      p.wrong += 1;
+      p.streak = 0;
+
+      const it = BASE.find(x => x.ua === answerUa);
+      setToast(`❌ Correct: ${answerUa} = ${it.lat} (${it.name})`);
+      speak(answerUa, "uk-UA");
+    }
+
+    markButtons(correctIndex, idx);
+    updateStats();
+    renderGrid();
+    save();
+
+    // Next question shortly after
+    window.setTimeout(() => newQuestion(), 650);
+  }
+
+  // Events
+  elNewQ.addEventListener("click", () => newQuestion());
+  elReplay.addEventListener("click", () => replay());
+
+  elReset.addEventListener("click", () => {
+    state.progress = defaultProgress();
+    state.totals = { correct: 0, total: 0, streak: 0 };
+    save();
+    renderGrid();
+    updateStats();
+    setToast("Progress reset.");
+    newQuestion();
+  });
+
+  [elMode, elChoices, elIncludeRare, elUseTTS].forEach(el => {
+    el.addEventListener("change", () => {
+      // Keep progress, just refresh with new rules
+      save();
+      newQuestion();
+    });
+  });
+
+  elToggleGrid.addEventListener("click", () => {
+    const hidden = elGridWrap.style.display === "none";
+    elGridWrap.style.display = hidden ? "" : "none";
+  });
+
+  // Keyboard shortcuts
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "n" || e.key === "N") { e.preventDefault(); newQuestion(); return; }
+    if (e.key === " " || e.code === "Space") { e.preventDefault(); replay(); return; }
+    if (/^[1-8]$/.test(e.key)) {
+      const k = parseInt(e.key, 10) - 1;
+      const btns = [...elAnswers.querySelectorAll("button.ans")];
+      if (btns[k] && !btns[k].disabled) btns[k].click();
+    }
+  });
+
+  // Init
+  renderGrid();
+  updateStats();
+  newQuestion();
+})();
+</script>
+</body>
+</html>
